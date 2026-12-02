@@ -1,0 +1,110 @@
+\subsection{OpenWrt Access Point}
+Firstly, the presence of a wireless interface on the device had to be confirmed. For this purpose, an ssh connection was established and the following commands were executed:
+\begin{lstlisting}
+uci show wireless 
+\end{lstlisting}
+
+This commands inspects the current wireless configuration to confirm the exact name of the radio. 
+\begin{lstlisting}
+root@OPENWRT-01:~# uci show wireless
+wireless.radio0=wifi-device
+wireless.radio0.type='mac80211'
+wireless.radio0.path='platform/soc/18000000.wifi'
+wireless.radio0.band='2g'
+wireless.radio0.channel='1'
+wireless.radio0.htmode='HE20'
+wireless.radio0.num_global_macaddr='7'
+wireless.default_radio0=wifi-iface
+wireless.default_radio0.device='radio0'
+wireless.default_radio0.network='lan'
+wireless.default_radio0.mode='ap'
+wireless.default_radio0.ssid='OpenWrt'
+wireless.default_radio0.encryption='none'
+wireless.radio1=wifi-device
+wireless.radio1.type='mac80211'
+wireless.radio1.path='platform/soc/18000000.wifi+1'
+wireless.radio1.band='5g'
+wireless.radio1.channel='36'
+wireless.radio1.htmode='HE80'
+wireless.radio1.num_global_macaddr='7'
+wireless.default_radio1=wifi-iface
+wireless.default_radio1.device='radio1'
+wireless.default_radio1.network='lan'
+wireless.default_radio1.mode='ap'
+wireless.default_radio1.ssid='OpenWrt'
+wireless.default_radio1.encryption='none'
+\end{lstlisting}
+This confirms two radio devices are present and have the names "radio0" and "radio1". From here on, "radio0" will be used to broadcast a WiFi network.
+
+\subsubsection{Configure the WiFi network on radio0}
+To configure the WiFi network, the following commands have to be run:
+\begin{lstlisting}
+uci set wireless.radio0.disabled='0' #disable radio0 device
+uci set wireless.radio0.country='IT' #set country to Italy
+uci set wireless.default_radio0.mode='ap' #set radio0 to access point mode
+uci set wireless.default_radio0.ssid='MyInnocentNetwork'
+uci set wireless.default_radio0.encryption='sae-mixed'
+uci set wireless.default_radio0.key='MyInnocentPassword'
+\end{lstlisting}
+
+To save and apply the changes, the following commands have to be run:
+\begin{lstlisting}
+uci commit wireless
+wifi reload
+\end{lstlisting}
+
+After waiting about 10s, the network should be visible on the phone and the phone should be able to connect to it. To check on the OpenWrt device, the following command can be run:
+\begin{lstlisting}
+wifi status
+\end{lstlisting}
+
+To confirm whether the Access Point is configured in WPA2/WPA3 mixed mode, the following command can be run:
+\begin{lstlisting}
+grep -E "option ssid|option encryption" /etc/config/wireless
+\end{lstlisting}
+
+Only WPA2/WPA3 transition mode (called "sae-mixed" in OpenWrt) is susceptible to downgrade attacks, so it is important to ensure that the Access Point is configured correctly. The expected output should look like this:
+\begin{lstlisting}
+root@OPENWRT-01:~# grep -E "option ssid|option encryption" /etc/config/wireless
+    option ssid 'MyInnocentNetwork'
+    option encryption 'sae-mixed'
+    option ssid 'OpenWrt'
+    option encryption 'none'
+\end{lstlisting}
+
+In this case the output confirms it as sae-mixed, then the Access Point is configured correctly.
+
+
+\subsection{Evil Twin Raspberry Pi Access Point}
+To have the Raspberry Pi device act as an Evil Twin Access Point, the following steps have to be performed:
+
+First, it is necessary to confirm the Wi-Fi interface is present and managed by NetworkManager:
+\begin{lstlisting}
+nmcli device status
+\end{lstlisting}
+
+The output in this case looks as follows:
+\begin{lstlisting}
+DEVICE  TYPE      STATE                   CONNECTION         
+eth0    ethernet  connected               Wired connection 1 
+lo      loopback  connected (externally)  lo                 
+wlan0   wifi      unavailable
+\end{lstlisting}
+In this case a wireless interface called "wlan0" is present, but it is currently unavailable.
+
+Next, "hostapd" has to be installed by running the following command:
+\begin{lstlisting}
+sudo apt update && sudo apt install -y hostapd
+\end{lstlisting}
+
+\subsection{On Attacker Laptop}
+The following packets were installed and tested (see commands section):
+\begin{enumerate}
+    \item hcxdumptool, Tool to capture packets from Wifi %TODO unused?
+    \item wireshark, network protocol analyzer used to capture, inspect, and troubleshoot traffic flowing across computer networks
+    \item aircrack-ng, wireless security suite containing:
+    \begin{itemize}
+        \item aireplay-ng, tool to inject packets into a wireless network
+        \item ...
+    \end{itemize}
+\end{enumerate}

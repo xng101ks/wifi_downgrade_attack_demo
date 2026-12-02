@@ -1,0 +1,7 @@
+# not needed latex files #
+###################
+*.synctex.gz
+*.aux
+*.fdb_latexmk
+*.fls
+*.log

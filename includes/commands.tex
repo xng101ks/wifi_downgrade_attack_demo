@@ -1,0 +1,44 @@
+\subsection{On OpenWrt Access Point}
+
+\subsection{On Evil Twin Raspberry Pi Access Point}
+
+\subsection{On Attacker Laptop}
+\subsubsection{Shut down wireless interface to use hcxtool}
+\begin{lstlisting}
+#stop network services for hxcdumptool
+sudo systemctl stop NetworkManager wpa_supplicant
+
+#manually switch the card into monitor mode
+#DONT DO THIS IF hxcdumptool is used
+sudo ip link set wlan0 down
+sudo iw wlan0 set monitor control
+sudo ip link set wlan0 up
+sudo aireplay-ng --test wlan0
+\end{lstlisting}
+
+\subsubsection{Check available frequencies on a given wireless interface}
+\begin{lstlisting}
+hcxdumptool -I wlp0s20f3
+\end{lstlisting}
+
+\subsubsection{Perform a passive scan of the network}
+\begin{lstlisting}
+sudo hcxdumptool -i wlp0s20f3 --rcascan=p    
+\end{lstlisting}
+
+\subsubsection{Check if aireplay-ng can use the wireless card and inject frames}
+\begin{lstlisting}
+sudo aireplay-ng --test wlp0s20f3
+\end{lstlisting}
+
+\subsubsection{Restore wireless network to default}
+\begin{lstlisting}
+#return the network card into managed mode
+sudo ip link set wlp0s20f3 down
+sudo iw wlp0s20f3 set type managed
+sudo ip link set wlp0s20f3 up
+
+#restart network services
+sudo systemctl start NetworkManager wpa_supplicant
+\end{lstlisting}
+

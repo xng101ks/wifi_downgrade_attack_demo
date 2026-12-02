@@ -1,7 +1,8 @@
 \documentclass[a4paper,10pt]{article}
 \usepackage[utf8]{inputenc}
+\usepackage{import}
+\usepackage{listings}
 
-%opening
 \title{Automated Downgrade Attacks on IEEE 802.11 WPA3-SAE: Resilience Analysis and Threat Modeling}
 \author{Peter Fürlinger}
 
@@ -13,6 +14,35 @@
 This project aims to evaluate the resilience of modern WPA3-SAE Wi-Fi networks against active downgrade attacks. The primary objective is to engineer an automated 'Evil Twin' testing framework using Linux-based wireless tools to force client devices into legacy WPA2 authentication modes, capture the resulting cryptographic handshakes, and analyze the protocol vulnerabilities in transition-mode deployments.
 \end{abstract}
 
+\section{General Idea}
+%TODO 
+one phone (victim), one access point (legitimate), one Raspberry Pi access point (attacker), one wifi card in monitor mode (local laptop running hcxdumptool).
+
+legitimate ap is in set to transition mode and broadcasting a PA3-Personal Transition Mode (WPA2/WPA3 mixed) network
+
+phone is connected to the ap
+
+laptop broadcasts a network with the same SSID as the legitimate AP and is set to WPA2 only.
+
+second wireless interface runs hcxdumptool and produces fraudulent deauth frames, causing the phone to drop off the legitimate AP and connect to the attacker's AP.
+
+Wireshark is used first to capture the death packets on the usb interface and then to capture the handshake packets on the second wireless interface.
+
+\section{Setup Steps}
+Steps:
+\begin{enumerate}
+    \item Configure the legitimate access point to operate in WPA3-SAE transition mode, allowing both WPA2 and WPA3 clients to connect.
+    \item Connect the victim phone to the legitimate access point.
+    \item Set up the Raspberry Pi as an attacker access point, broadcasting the same SSID as the legitimate AP but configured for WPA2 only.
+    \item install hcxdumptool on the laptop and configure it to run in monitor mode on the in-built wireless interface.
+    \item Once the victim phone disconnects, it will automatically attempt to reconnect and may connect to the attacker's AP due to the matching SSID.
+    \item Use Wireshark on the laptop to capture both the deauthentication packets and the handshake packets during this process for further analysis.
+\end{enumerate}
+
 \section{Setup}
+\import{includes/}{setup.tex}
+
+\section{Commands}
+\import{includes/}{commands.tex}
 
 \end{document}
